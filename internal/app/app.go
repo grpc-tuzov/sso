@@ -1,19 +1,21 @@
 package app
 
 import (
-	"go.uber.org/zap"
+	"log/slog"
+
+	"github.com/grpc-tuzov/sso/internal/config"
 )
 
 type App struct {
-	logger *zap.SugaredLogger
-	config Config
+	logger *slog.Logger
+	cfg    config.Config
 }
 
-func NewApp(logger *zap.SugaredLogger, config Config) *App {
+func NewApp(logger *slog.Logger, cfg config.Config) *App {
 	app := &App{}
 
 	app.logger = logger
-	app.config = config
+	app.cfg = cfg
 
 	return app
 }
