@@ -4,6 +4,7 @@ import (
 	"log"
 	"log/slog"
 
+	"github.com/grpc-tuzov/sso/internal/app"
 	"github.com/grpc-tuzov/sso/internal/config"
 	"github.com/grpc-tuzov/sso/internal/utils/logs"
 	"github.com/grpc-tuzov/sso/pkg/logger/sl"
@@ -19,11 +20,13 @@ func main() {
 
 	logger.Info("starting sso", slog.Any("config", cfg))
 
-	logger.Debug("Debug message!")
-
-	logger.Error("Error message!")
-
 	// TODO application инит
+	application := app.NewApp(logger, cfg)
+
+	errGrpc := application.GRPCSrv.Run()
+	if errGrpc != nil {
+		logger.Error("failed to start gRPC server", sl.Err(errGrpc))
+	}
 
 	// TODO запустить grpc-сервер приложения
 }

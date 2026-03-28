@@ -10,7 +10,7 @@ import (
 )
 
 type Config struct {
-	Env         string     `yaml:"env" env-default:"local "`
+	Env         string     `yaml:"env" env-default:"local"`
 	StoragePath string     `yaml:"storage_path" env-required:"true"`
 	GRPC        GrpcConfig `yaml:"grpc"`
 }
