@@ -20,13 +20,9 @@ func main() {
 
 	logger.Info("starting sso", slog.Any("config", cfg))
 
-	// TODO application инит
 	application := app.NewApp(logger, cfg)
 
-	errGrpc := application.GRPCSrv.Run()
-	if errGrpc != nil {
-		logger.Error("failed to start gRPC server", sl.Err(errGrpc))
+	if errApp := application.Run(); errApp != nil {
+		logger.Error("failed to start gRPC server", sl.Err(errApp))
 	}
-
-	// TODO запустить grpc-сервер приложения
 }
