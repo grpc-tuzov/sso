@@ -9,6 +9,7 @@ import (
 
 	"github.com/grpc-tuzov/sso/internal/infrastructure/db"
 	"github.com/grpc-tuzov/sso/internal/infrastructure/models"
+	"github.com/grpc-tuzov/sso/internal/utils/jwt"
 	"github.com/grpc-tuzov/sso/pkg/logger/sl"
 	"golang.org/x/crypto/bcrypt"
 )
@@ -109,9 +110,14 @@ func (a *AuthService) Login(ctx context.Context, email string, password string, 
 		return "", fmt.Errorf("%s: %w", op, err)
 	}
 
-	// TODO: Создание JWT токена
+	accessToken, err := jwt.NewToken(user, app, a.tokenTTL)
+	if err != nil {
+		a.logger.Error("failed to generate access token", sl.Err(err))
 
-	return "", nil
+		return "", fmt.Errorf("%s: %w", op, err)
+	}
+
+	return accessToken, nil
 }
 
 func (a *AuthService) IsAdmin(ctx context.Context, userID int64) (bool, error) {
