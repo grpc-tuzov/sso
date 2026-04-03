@@ -35,8 +35,11 @@ type AppProvider interface {
 	GetApp(ctx context.Context, appID int) (models.App, error)
 }
 
+// Ошибки сервисного слоя
 var (
+	ErrEmailAlreadyExists = errors.New("email already exists")
 	ErrInvalidCredentials = errors.New("invalid credentials")
+	ErrInvalidAppID       = errors.New("invalid app id")
 )
 
 func NewAuthService(
@@ -70,6 +73,12 @@ func (a *AuthService) RegisterNewUser(ctx context.Context, email string, passwor
 
 	uid, err := a.userSaver.SaveUser(ctx, email, hash)
 	if err != nil {
+		if errors.Is(err, db.ErrUserIsExists) {
+			a.logger.Error("User already exists", sl.Err(err))
+
+			return 0, fmt.Errorf("%s: %w", op, ErrEmailAlreadyExists)
+		}
+
 		a.logger.Error("failed to save user", sl.Err(err))
 
 		return 0, fmt.Errorf("%s: %w", op, err)
@@ -124,10 +133,17 @@ func (a *AuthService) IsAdmin(ctx context.Context, userID int64) (bool, error) {
 	const op = "auth.IsAdmin"
 	a.logger.With(
 		slog.String("op", op),
+		slog.Int64("user_id", userID),
 	)
 
 	isAdminStatus, err := a.userProvider.IsAdmin(ctx, userID)
 	if err != nil {
+		if errors.Is(err, db.ErrAppNotFound) {
+			a.logger.Error("app not found", sl.Err(err))
+
+			return false, fmt.Errorf("%s: %w", op, ErrInvalidAppID)
+		}
+
 		a.logger.Error("failed to check admin status for user", sl.Err(err))
 
 		return false, err

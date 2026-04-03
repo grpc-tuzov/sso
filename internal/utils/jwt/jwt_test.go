@@ -30,6 +30,7 @@ func TestTokenCreateAndParse(t *testing.T) {
 	if err != nil {
 		t.Fatal("Error generating new token", err)
 	}
+	t.Logf("tokenStr: %s", tokenStr)
 
 	time.Sleep(10 * time.Second)
 
