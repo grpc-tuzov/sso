@@ -1,0 +1,33 @@
+services:
+  # Сервис для применения миграций (UP)
+  migrate-up:
+    image: migrate/migrate
+    volumes:
+      - ./migrations:/migrations
+    env_file:
+      - .env
+    networks:
+      - auth-grpc-net
+    command:
+      - -path=/migrations/
+      - -database=postgres://${POSTGRES_USER}:${POSTGRES_PASSWORD}@${POSTGRES_HOST}:${POSTGRES_PORT}/${POSTGRES_DB}?sslmode=disable
+      - up
+
+  # Сервис для отката последней миграции (DOWN 1)
+  migrate-down:
+    image: migrate/migrate
+    volumes:
+      - ./migrations:/migrations
+    env_file:
+      - .env
+    networks:
+      - auth-grpc-net
+    command:
+      - -path=/migrations/
+      - -database=postgres://${POSTGRES_USER}:${POSTGRES_PASSWORD}@${POSTGRES_HOST}:${POSTGRES_PORT}/${POSTGRES_DB}?sslmode=disable
+      - down
+      - "${STEPS:-1}" # Динамический шаг отката с дефолтным значением 1
+
+networks:
+  auth-grpc-net:
+    external: true

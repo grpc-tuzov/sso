@@ -1,0 +1,24 @@
+# yaml-language-server: $schema=https://taskfile.dev/schema.json
+
+version: '3'
+
+dotenv: ['.env']
+
+vars:
+  MIG_DIR: ./migrations
+
+tasks:
+  migrate-create:
+    desc: ONLY LOCAL - task migrate-create name=*migration-name-file*
+    cmds:
+      - migrate create -seq -ext sql -dir {{.MIG_DIR}} {{.NAME}}
+
+  migrate-up:
+    desc: ONLY LOCAL - task migrate-up
+    cmds:
+      - migrate -database "postgres://{{.POSTGRES_USER}}:{{.POSTGRES_PASSWORD}}@localhost:{{.POSTGRES_PORT}}/{{.POSTGRES_DB}}?sslmode=disable" -path {{.MIG_DIR}} up
+
+  migrate-down:
+    desc: ONLY LOCAL - task migrate-down
+    cmds:
+      - migrate -database "postgres://{{.POSTGRES_USER}}:{{.POSTGRES_PASSWORD}}@localhost:{{.POSTGRES_PORT}}/{{.POSTGRES_DB}}?sslmode=disable" -path {{.MIG_DIR}} down

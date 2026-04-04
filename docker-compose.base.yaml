@@ -1,0 +1,21 @@
+services:
+  db:
+    image: postgres:18.3
+    container_name: auth-grpc-db
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB}
+    ports:
+      - "127.0.0.1:${POSTGRES_PORT}:5432"
+    volumes:
+      - auth_grpc_db_data:/var/lib/postgresql
+    networks:
+      - auth-grpc-net
+
+volumes:
+  auth_grpc_db_data:
+
+networks:
+  auth-grpc-net:
+    external: true
