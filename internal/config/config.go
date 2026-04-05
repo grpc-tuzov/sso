@@ -3,6 +3,7 @@ package config
 import (
 	"errors"
 	"flag"
+	"fmt"
 	"os"
 	"time"
 
@@ -10,8 +11,23 @@ import (
 )
 
 type Config struct {
-	Env  string     `yaml:"env" env-default:"local"`
-	GRPC GrpcConfig `yaml:"grpc"`
+	Env      string         `yaml:"env" env-default:"local"`
+	Postgres PostgresConfig `yaml:"postgres"`
+	GRPC     GrpcConfig     `yaml:"grpc"`
+}
+
+type PostgresConfig struct {
+	Schema      string        `yaml:"schema" env-default:"postgres"`
+	User        string        `yaml:"user" env-default:"postgres"`
+	Password    string        `yaml:"password" env-default:"postgres"`
+	Host        string        `yaml:"host" env-default:"localhost"`
+	Port        int           `yaml:"port" env-default:"5432"`
+	DbName      string        `yaml:"dbname" env-default:"auth-grpc"`
+	MaxOpenCons int           `yaml:"maxOpenCons" env-default:"30"`
+	MaxIdleCons int           `yaml:"maxIdleCons" env-default:"30"`
+	MaxIdleTime time.Duration `yaml:"maxIdleTime" env-default:"15m"`
+	DbURI       string        `yaml:"-"`
+	DbDSN       string        `yaml:"-"`
 }
 
 type GrpcConfig struct {
@@ -19,7 +35,7 @@ type GrpcConfig struct {
 	Timeout time.Duration `yaml:"timeout"`
 }
 
-func MustLoad() (*Config, error) {
+func Load() (*Config, error) {
 	path := fetchConfigPath()
 
 	if path == "" {
@@ -35,6 +51,25 @@ func MustLoad() (*Config, error) {
 	if err := cleanenv.ReadConfig(path, &config); err != nil {
 		return nil, errors.New("read config error:" + err.Error())
 	}
+
+	config.Postgres.DbURI = fmt.Sprintf(
+		"%s://%s:%s@%s:%d/%s?sslmode=disable",
+		config.Postgres.Schema,
+		config.Postgres.User,
+		config.Postgres.Password,
+		config.Postgres.Host,
+		config.Postgres.Port,
+		config.Postgres.DbName,
+	)
+
+	config.Postgres.DbDSN = fmt.Sprintf(
+		"host=%s port=%d user=%s password=%s dbname=%s sslmode=disable",
+		config.Postgres.Host,
+		config.Postgres.Port,
+		config.Postgres.User,
+		config.Postgres.Password,
+		config.Postgres.DbName,
+	)
 
 	return &config, nil
 }
