@@ -3,6 +3,8 @@
 docker network create auth-grpc-net
 ```
 
+### Database
+
 Запуск БД
 ```shell
 docker-compose -f docker-compose.base.yaml up -d
@@ -10,7 +12,7 @@ docker-compose -f docker-compose.base.yaml up -d
 
 Создание новой миграции
 ```shell
- task migrate-create NAME={migration_name}
+task migrate-create NAME={migration_name}
 ```
 
 Запуск миграции
@@ -21,4 +23,15 @@ docker-compose -f docker-compose.migration.yaml run --rm migrate-up
 Откат миграции (с шагом отката 1)
 ```shell
 STEPS=1 docker-compose -f docker-compose.migration.yaml run --rm migrate-down
+```
+
+### Auth App
+
+Запуск Auth Service (с gRPC сервером)
+```shell
+docker-compose -f docker-compose.dev.yaml up --build -d
+```
+Удаление контейнера Auth Service
+```shell
+docker-compose -f docker-compose.dev.yaml down
 ```

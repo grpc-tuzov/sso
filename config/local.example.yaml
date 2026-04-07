@@ -1,0 +1,16 @@
+# Конфиг для локальной разработки
+
+env: "local" # dev, prod
+postgres:
+  schema: "postgres"
+  user: "postgres"
+  password: "postgres"
+  host: "db"
+  port: 5432
+  dbname: "auth-grpc"
+  maxOpenCons: 30
+  maxIdleCons: 30
+  maxIdleTime: "15m"
+grpc:
+  port: 44044
+  timeout: 10h
