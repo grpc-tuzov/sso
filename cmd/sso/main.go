@@ -20,7 +20,10 @@ func main() {
 
 	logger.Info("starting sso", slog.Any("config", cfg))
 
-	application := app.NewApp(logger, cfg)
+	application, err := app.NewApp(logger, cfg)
+	if err != nil {
+		logger.Error("failed to initialize application", sl.Err(err))
+	}
 
 	if errApp := application.Run(); errApp != nil {
 		logger.Error("failed to start gRPC server", sl.Err(errApp))

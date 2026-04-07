@@ -1,6 +1,7 @@
 package app
 
 import (
+	"fmt"
 	"log/slog"
 	"os"
 	"os/signal"
@@ -8,28 +9,45 @@ import (
 
 	grpcapp "github.com/grpc-tuzov/sso/internal/app/grpc"
 	"github.com/grpc-tuzov/sso/internal/config"
+	"github.com/grpc-tuzov/sso/internal/domain/services"
+	"github.com/grpc-tuzov/sso/internal/infrastructure/db/postgres"
 	"github.com/grpc-tuzov/sso/pkg/logger/sl"
 )
 
 type App struct {
-	logger  *slog.Logger
-	cfg     *config.Config
-	GRPCSrv *grpcapp.App
+	logger      *slog.Logger
+	cfg         *config.Config
+	dbRepo      *postgres.DbRepository
+	authService *services.AuthService
+	GRPCSrv     *grpcapp.App
 }
 
-func NewApp(logger *slog.Logger, cfg *config.Config) *App {
+func NewApp(logger *slog.Logger, cfg *config.Config) (*App, error) {
 	app := &App{}
 
 	app.logger = logger
 	app.cfg = cfg
 
-	// TODO: init storage
+	// init db connect
+	db, err := postgres.ConnectDB(
+		cfg.Postgres.DbURI,
+		cfg.Postgres.MaxOpenCons,
+		cfg.Postgres.MaxIdleCons,
+		cfg.Postgres.MaxIdleTime,
+	)
+	if err != nil {
+		return nil, fmt.Errorf("failed to connect database: %v", err)
+	}
 
-	// TODO: init auth service
+	// init storage
+	app.dbRepo = postgres.NewDbRepository(db)
 
-	app.GRPCSrv = grpcapp.NewApp(logger, cfg.GRPC.Port)
+	// init auth service
+	app.authService = services.NewAuthService(logger, app.dbRepo, app.dbRepo, app.dbRepo, cfg.GRPC.Timeout)
 
-	return app
+	app.GRPCSrv = grpcapp.NewApp(logger, cfg.GRPC.Port, app.authService)
+
+	return app, nil
 }
 
 func (app *App) Run() error {

@@ -15,13 +15,13 @@ type App struct {
 	port       int
 }
 
-func NewApp(logger *slog.Logger, port int) *App {
+func NewApp(logger *slog.Logger, port int, authService authgrpc.IAuthService) *App {
 	// создание пустого GRPC сервера
 	// На него регистриуется наш сервис с хэндлерами, он им перенаправляет данные,
 	// поступающие с TCP соединения, которое ему передается через Serve()
 	gRPCServer := grpc.NewServer()
 
-	authgrpc.Register(gRPCServer)
+	authgrpc.Register(gRPCServer, authService)
 
 	return &App{
 		logger:     logger,
