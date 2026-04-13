@@ -12,6 +12,7 @@ require (
 	github.com/jmoiron/sqlx v1.4.0
 	github.com/stretchr/testify v1.11.1
 	github.com/testcontainers/testcontainers-go v0.41.0
+	github.com/brianvoe/gofakeit/v7 v7.14.1
 	golang.org/x/crypto v0.48.0
 	google.golang.org/grpc v1.79.3
 )

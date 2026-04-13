@@ -1,0 +1,16 @@
+services:
+  auth_tests:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: auth-grpc-testapp
+    environment:
+      CONFIG_PATH: "./config/local_tests.yaml"
+    ports:
+      - "44045:44045"
+    networks:
+      - auth-grpc-net
+
+networks:
+  auth-grpc-net:
+    external: true

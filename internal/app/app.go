@@ -43,7 +43,7 @@ func NewApp(logger *slog.Logger, cfg *config.Config) (*App, error) {
 	app.dbRepo = postgres.NewDbRepository(db)
 
 	// init auth service
-	app.authService = services.NewAuthService(logger, app.dbRepo, app.dbRepo, app.dbRepo, cfg.GRPC.Timeout)
+	app.authService = services.NewAuthService(logger, app.dbRepo, app.dbRepo, app.dbRepo, cfg.TokenTTL)
 
 	app.GRPCSrv = grpcapp.NewApp(logger, cfg.GRPC.Port, app.authService)
 

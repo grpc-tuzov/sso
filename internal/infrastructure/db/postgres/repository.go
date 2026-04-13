@@ -45,11 +45,11 @@ func (d *DbRepository) SaveUser(ctx context.Context, email string, passHash []by
 func (d *DbRepository) GetUser(ctx context.Context, email string) (models.User, error) {
 	const op = "db.postgres.GetUser"
 
-	query := `SELECT * FROM users WHERE email=$1`
+	query := `SELECT id, email, pass_hash FROM users WHERE email=$1`
 
 	var user models.User
 
-	err := d.db.QueryRowxContext(ctx, query, email).StructScan(&user)
+	err := d.db.QueryRowxContext(ctx, query, email).Scan(&user.ID, &user.Email, &user.PassHash)
 	if err != nil {
 		if errors.Is(err, sql.ErrNoRows) {
 			return models.User{}, db.ErrUserNotFound

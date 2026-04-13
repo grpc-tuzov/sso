@@ -1,6 +1,7 @@
 # Конфиг для локальной разработки
 
 env: "local" # dev, prod
+token_ttl: 1h
 postgres:
   schema: "postgres"
   user: "postgres"

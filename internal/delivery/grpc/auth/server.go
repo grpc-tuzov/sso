@@ -2,8 +2,10 @@ package auth
 
 import (
 	"context"
+	"errors"
 
 	ssov1 "github.com/grpc-tuzov/protos/gen/sso"
+	"github.com/grpc-tuzov/sso/internal/domain/services"
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
@@ -31,7 +33,11 @@ func (s *serverApi) Login(ctx context.Context, req *ssov1.LoginRequest) (*ssov1.
 
 	token, err := s.auth.Login(ctx, req.GetEmail(), req.GetPassword(), int(req.GetAppId()))
 	if err != nil {
-		// TODO: ...
+		if errors.Is(err, services.ErrInvalidCredentials) {
+			return nil, status.Error(codes.InvalidArgument, "invalid email or password")
+		} else if errors.Is(err, services.ErrAppNotFound) {
+			return nil, status.Error(codes.NotFound, "app not found")
+		}
 		return nil, status.Error(codes.Internal, "failed to login")
 	}
 
@@ -44,7 +50,9 @@ func (s *serverApi) Register(ctx context.Context, req *ssov1.RegisterRequest) (*
 
 	userID, err := s.auth.RegisterNewUser(ctx, req.GetEmail(), req.GetPassword())
 	if err != nil {
-		// TODO: ...
+		if errors.Is(err, services.ErrEmailAlreadyExists) {
+			return nil, status.Error(codes.AlreadyExists, "email already exists")
+		}
 		return nil, status.Error(codes.Internal, "Failed to register new user")
 	}
 
@@ -57,7 +65,9 @@ func (s *serverApi) IsAdmin(ctx context.Context, req *ssov1.IsAdminRequest) (*ss
 
 	isAdmin, err := s.auth.IsAdmin(ctx, req.GetUserId())
 	if err != nil {
-		// TODO: ...
+		if errors.Is(err, services.ErrUserNotFound) {
+			return nil, status.Error(codes.NotFound, "user not found")
+		}
 		return nil, status.Error(codes.Internal, "failed to check admin status")
 	}
 
@@ -66,23 +76,23 @@ func (s *serverApi) IsAdmin(ctx context.Context, req *ssov1.IsAdminRequest) (*ss
 
 func validateLoginRequest(req *ssov1.LoginRequest) error {
 	if req.GetEmail() == "" {
-		return status.Error(codes.InvalidArgument, "email required")
+		return status.Error(codes.InvalidArgument, "email is required")
 	}
 	if req.GetPassword() == "" {
-		return status.Error(codes.InvalidArgument, "password required")
+		return status.Error(codes.InvalidArgument, "password is required")
 	}
 	if req.GetAppId() == 0 {
-		return status.Error(codes.InvalidArgument, "app_id required")
+		return status.Error(codes.InvalidArgument, "app_id is required")
 	}
 	return nil
 }
 
 func validateRegisterRequest(req *ssov1.RegisterRequest) error {
 	if req.GetEmail() == "" {
-		return status.Error(codes.InvalidArgument, "email required")
+		return status.Error(codes.InvalidArgument, "email is required")
 	}
 	if req.GetPassword() == "" {
-		return status.Error(codes.InvalidArgument, "password required")
+		return status.Error(codes.InvalidArgument, "password is required")
 	}
 
 	return nil
@@ -90,7 +100,7 @@ func validateRegisterRequest(req *ssov1.RegisterRequest) error {
 
 func validateIsAdminRequest(req *ssov1.IsAdminRequest) error {
 	if req.GetUserId() == 0 {
-		return status.Error(codes.InvalidArgument, "user_id required")
+		return status.Error(codes.InvalidArgument, "user_id is required")
 	}
 
 	return nil

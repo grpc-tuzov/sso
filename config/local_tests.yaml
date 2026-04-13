@@ -1,0 +1,17 @@
+# Конфиг для прогона функциональных тестов в ./tests (БД та же для упрощения)
+
+env: "local" # dev, prod
+token_ttl: 1h
+postgres:
+  schema: "postgres"
+  user: "postgres"
+  password: "postgres"
+  host: "db"
+  port: 5432
+  dbname: "auth-grpc"
+  maxOpenCons: 30
+  maxIdleCons: 30
+  maxIdleTime: "15m"
+grpc:
+  port: 44045 # порт для тестовой сборки
+  timeout: 10h

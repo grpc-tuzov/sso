@@ -39,7 +39,8 @@ type AppProvider interface {
 var (
 	ErrEmailAlreadyExists = errors.New("email already exists")
 	ErrInvalidCredentials = errors.New("invalid credentials")
-	ErrInvalidAppID       = errors.New("invalid app id")
+	ErrUserNotFound       = errors.New("user not found")
+	ErrAppNotFound        = errors.New("app not found")
 )
 
 func NewAuthService(
@@ -114,6 +115,12 @@ func (a *AuthService) Login(ctx context.Context, email string, password string, 
 
 	app, err := a.appProvider.GetApp(ctx, appID)
 	if err != nil {
+		if errors.Is(err, db.ErrAppNotFound) {
+			a.logger.Error("app not found", sl.Err(err))
+
+			return "", fmt.Errorf("%s: %w", op, ErrAppNotFound)
+		}
+
 		a.logger.Error("failed to get app", sl.Err(err))
 
 		return "", fmt.Errorf("%s: %w", op, err)
@@ -138,10 +145,10 @@ func (a *AuthService) IsAdmin(ctx context.Context, userID int64) (bool, error) {
 
 	isAdminStatus, err := a.userProvider.IsAdmin(ctx, userID)
 	if err != nil {
-		if errors.Is(err, db.ErrAppNotFound) {
-			a.logger.Error("app not found", sl.Err(err))
+		if errors.Is(err, db.ErrUserNotFound) {
+			a.logger.Error("user not found", sl.Err(err))
 
-			return false, fmt.Errorf("%s: %w", op, ErrInvalidAppID)
+			return false, fmt.Errorf("%s: %w", op, ErrUserNotFound)
 		}
 
 		a.logger.Error("failed to check admin status for user", sl.Err(err))

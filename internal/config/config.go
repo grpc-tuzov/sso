@@ -14,6 +14,7 @@ type Config struct {
 	Env      string         `yaml:"env" env-default:"local"`
 	Postgres PostgresConfig `yaml:"postgres"`
 	GRPC     GrpcConfig     `yaml:"grpc"`
+	TokenTTL time.Duration  `yaml:"token_ttl" env-default:"1h"`
 }
 
 type PostgresConfig struct {
@@ -38,6 +39,10 @@ type GrpcConfig struct {
 func Load() (*Config, error) {
 	path := fetchConfigPath()
 
+	return LoadForPath(path)
+}
+
+func LoadForPath(path string) (*Config, error) {
 	if path == "" {
 		return nil, errors.New("config file path is empty")
 	}

@@ -35,3 +35,20 @@ docker-compose -f docker-compose.dev.yaml up --build -d
 ```shell
 docker-compose -f docker-compose.dev.yaml down
 ```
+
+
+### Tests
+
+Запуск тестового Auth Service
+```shell
+docker-compose -f docker-compose.tests.yaml up --build -d
+```
+Удаление контейнера Auth Service
+```shell
+docker-compose -f docker-compose.tests.yaml down
+```
+
+Запуск функ. тестов для auth:
+```shell
+go test -v ./tests/
+```
